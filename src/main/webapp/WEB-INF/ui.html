@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CREPDL·CHECK — ISO/IEC 19757-7:2020 Character Repertoire Validator</title>
+  <link rel="stylesheet" href="static/css/app.css"/>
+</head>
+<body>
+
+  <!-- Skip link for keyboard users -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Screen-reader live regions -->
+  <div id="liveRegion" role="status"  aria-live="polite"    aria-atomic="true" class="sr-only"></div>
+  <div id="liveAlert"  role="alert"   aria-live="assertive" aria-atomic="true" class="sr-only"></div>
+
+  <div id="app">
+
+    <!-- ══════════════════════════ HEADER ══════════════════════════ -->
+    <header class="app-header" role="banner">
+
+      <a class="brand-link" href="." aria-label="CREPDL CHECK — home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="brand-name">CREPDL<em>·</em>CHECK</span>
+      </a>
+
+      <div class="header-sep" role="separator" aria-hidden="true"></div>
+
+      <span class="header-standard" aria-label="Standard: ISO IEC 19757-7 2020">
+        ISO/IEC 19757-7:2020
+      </span>
+
+      <div class="header-spacer" role="none"></div>
+
+      <!-- Shown after schema is parsed -->
+      <div class="rep-badge" id="repBadge" aria-label="Active repertoire">
+        <span class="rep-dot"  aria-hidden="true"></span>
+        <span class="rep-name" id="repName"></span>
+        <span class="rep-count" id="repCount"></span>
+      </div>
+
+    </header>
+
+    <!-- ══════════════════════════ MAIN ════════════════════════════ -->
+    <main id="main-content">
+      <div class="workspace">
+
+        <!-- ─────────────── INPUT COLUMN ─────────────── -->
+        <div class="input-col" role="region" aria-label="Schema and text inputs">
+
+          <!-- Schema panel -->
+          <section class="panel" aria-labelledby="schema-hd">
+
+            <div class="panel-hd">
+              <h2 id="schema-hd" class="panel-title">CREPDL Schema</h2>
+
+              <span
+                class="status-chip unloaded"
+                id="schemaStatus"
+                role="status"
+                aria-live="polite"
+                aria-label="Schema status: not loaded">
+                ⚠ Not loaded
+              </span>
+
+              <div class="panel-hd-gap"></div>
+
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                onclick="document.getElementById('schemaFileInput').click()"
+                aria-label="Upload a CREPDL XML schema file">
+                ↑ Upload XML
+              </button>
+              <input
+                type="file"
+                id="schemaFileInput"
+                accept=".xml,.crepdl"
+                aria-label="Choose CREPDL XML schema file"
+                style="display:none"/>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="schemaInput">XML Schema Source</label>
+              <textarea
+                id="schemaInput"
+                rows="10"
+                spellcheck="false"
+                autocomplete="off"
+                aria-describedby="schemaHint"
+                placeholder="Paste your CREPDL XML schema here…"></textarea>
+              <p id="schemaHint" class="sr-only">
+                Paste an ISO/IEC 19757-7 CREPDL XML schema containing
+                char and range elements defining the permitted character repertoire.
+              </p>
+            </div>
+
+            <div class="btn-row">
+              <button
+                class="btn btn-primary"
+                type="button"
+                id="parseBtn"
+                onclick="parseSchema()"
+                aria-describedby="parseBtnDesc">
+                ⚙ Parse Schema
+              </button>
+              <span id="parseBtnDesc" class="sr-only">
+                Parse the XML schema to load the character repertoire before validating.
+              </span>
+            </div>
+
+            <!-- Error and warning messages -->
+            <div
+              id="schemaErrorMsg"
+              class="msg-error"
+              role="alert"
+              aria-live="assertive"
+              style="display:none"></div>
+
+            <div id="schemaWarnings" role="list" aria-label="Schema warnings"></div>
+
+          </section>
+
+          <!-- Text input panel -->
+          <section class="panel panel-grow" aria-labelledby="text-hd">
+
+            <div class="panel-hd">
+              <h2 id="text-hd" class="panel-title">Text Instance</h2>
+
+              <span
+                class="char-counter"
+                id="charCount"
+                aria-live="polite">
+                0 characters
+              </span>
+
+              <div class="panel-hd-gap"></div>
+
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                onclick="document.getElementById('textFileInput').click()"
+                aria-label="Upload a text file to validate">
+                ↑ Upload File
+              </button>
+              <input
+                type="file"
+                id="textFileInput"
+                accept=".txt,.md,.xml,.html,.csv"
+                aria-label="Choose text file to validate"
+                style="display:none"/>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="textInput">Text to validate</label>
+              <textarea
+                id="textInput"
+                class="grow"
+                rows="12"
+                spellcheck="false"
+                autocomplete="off"
+                aria-describedby="textHint"
+                placeholder="Paste or type the text to validate…"></textarea>
+              <p id="textHint" class="sr-only">
+                Enter the text to validate. Parse a schema first, then click
+                Validate to check every character against the repertoire.
+              </p>
+            </div>
+
+            <div class="validate-row">
+              <button
+                class="btn btn-validate"
+                type="button"
+                id="validateBtn"
+                disabled
+                aria-disabled="true"
+                aria-describedby="validateDesc"
+                onclick="doValidate()">
+                ▶ Validate Against Repertoire
+              </button>
+              <p id="validateDesc" class="sr-only">
+                Checks every character in the text against the loaded CREPDL
+                repertoire. Parse a schema first to enable this button.
+              </p>
+            </div>
+
+          </section>
+
+        </div><!-- /input-col -->
+
+        <!-- ─────────────── OUTPUT COLUMN ─────────────── -->
+        <div class="output-col" role="region" aria-label="Validation results">
+
+          <!-- Idle / empty state -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <h2 class="empty-title">No validation run yet</h2>
+            <p class="empty-body">
+              Validate a text instance against a CREPDL schema to see
+              repertoire compliance results here.
+            </p>
+            <ol class="steps" aria-label="How to use this tool">
+              <li class="step">
+                <span class="step-n" aria-hidden="true">1</span>
+                Paste or upload a CREPDL XML schema
+              </li>
+              <li class="step">
+                <span class="step-n" aria-hidden="true">2</span>
+                Click <strong>Parse Schema</strong> to load the repertoire
+              </li>
+              <li class="step">
+                <span class="step-n" aria-hidden="true">3</span>
+                Enter text and click <strong>Validate</strong>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Results container (revealed after validation) -->
+          <div
+            id="results"
+            style="display:none;flex:1;flex-direction:column;overflow:hidden"
+            role="region"
+            aria-label="Validation result details">
+
+            <!-- Summary bar -->
+            <div class="result-summary" id="summaryBar" role="region" aria-labelledby="summaryTitle">
+              <div class="summary-icon-wrap">
+                <span id="summaryIcon" aria-hidden="true"></span>
+              </div>
+              <div class="summary-body">
+                <div class="summary-title"  id="summaryTitle"></div>
+                <div class="summary-detail" id="summaryDetail"></div>
+              </div>
+              <div class="summary-aside" id="summaryAside" aria-label="Active schema name"></div>
+            </div>
+
+            <!-- Tab strip -->
+            <div
+              class="tab-strip"
+              id="tabBar"
+              role="tablist"
+              aria-label="Result views"
+              style="display:none">
+
+              <button
+                class="tab-btn"
+                id="tab-btn-violations"
+                role="tab"
+                aria-selected="true"
+                aria-controls="tab-violations"
+                onclick="switchTab('violations', this)">
+                Violations<span id="violCount" aria-hidden="true"></span>
+              </button>
+
+              <button
+                class="tab-btn"
+                id="tab-btn-preview"
+                role="tab"
+                aria-selected="false"
+                aria-controls="tab-preview"
+                onclick="switchTab('preview', this)">
+                Annotated Preview
+              </button>
+
+              <button
+                class="tab-btn"
+                id="tab-btn-stats"
+                role="tab"
+                aria-selected="false"
+                aria-controls="tab-stats"
+                onclick="switchTab('stats', this)">
+                Statistics
+              </button>
+
+            </div>
+
+            <!-- Tab panels -->
+            <div class="tab-body">
+
+              <div
+                class="tab-panel active"
+                id="tab-violations"
+                role="tabpanel"
+                aria-labelledby="tab-btn-violations"
+                tabindex="0"></div>
+
+              <div
+                class="tab-panel"
+                id="tab-preview"
+                role="tabpanel"
+                aria-labelledby="tab-btn-preview"
+                tabindex="0"></div>
+
+              <div
+                class="tab-panel"
+                id="tab-stats"
+                role="tabpanel"
+                aria-labelledby="tab-btn-stats"
+                tabindex="0"></div>
+
+            </div>
+
+          </div><!-- /results -->
+
+        </div><!-- /output-col -->
+
+      </div><!-- /workspace -->
+    </main>
+
+    <!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+    <footer class="app-footer" role="contentinfo">
+      <span>ISO/IEC 19757-7:2020</span>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <span>CREPDL — Character Repertoire Description Language</span>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <span><a href="https://signalarc.com/">About Signalarc</a></span>
+    </footer>
+
+  </div><!-- /#app -->
+
+  <script src="static/js/app.js"></script>
+
+</body>
+</html>
