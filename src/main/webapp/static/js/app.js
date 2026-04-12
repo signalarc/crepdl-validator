@@ -17,33 +17,17 @@
 /* ─── Sample content ─────────────────────────────────────────────────────────── */
 
 const SAMPLE_SCHEMA = `<?xml version="1.0" encoding="UTF-8"?>
-<crepdl xmlns="http://www.iso.org/ns/crepdl" version="2020">
-  <repertoire name="IrishGaeilge" version="1.0">
-    <union>
-      <char cp="U+0009"/><char cp="U+000A"/><char cp="U+000D"/><char cp="U+0020"/>
-      <range from="U+0030" to="U+0039"/>
-      <range from="U+0041" to="U+005A"/>
-      <range from="U+0061" to="U+007A"/>
-      <char cp="U+0021"/><char cp="U+0022"/><char cp="U+0027"/>
-      <char cp="U+0028"/><char cp="U+0029"/><char cp="U+002C"/>
-      <char cp="U+002D"/><char cp="U+002E"/><char cp="U+002F"/>
-      <char cp="U+003A"/><char cp="U+003B"/><char cp="U+003F"/>
-      <char cp="U+005B"/><char cp="U+005D"/><char cp="U+00A0"/>
-      <char cp="U+00C1"/><char cp="U+00C9"/><char cp="U+00CD"/>
-      <char cp="U+00D3"/><char cp="U+00DA"/>
-      <char cp="U+00E1"/><char cp="U+00E9"/><char cp="U+00ED"/>
-      <char cp="U+00F3"/><char cp="U+00FA"/>
-      <char cp="U+2018"/><char cp="U+2019"/><char cp="U+201C"/>
-      <char cp="U+201D"/><char cp="U+2013"/><char cp="U+2014"/>
-      <char cp="U+2026"/><char cp="U+20AC"/>
-    </union>
-  </repertoire>
-  <rule>
-    <context path="//text()"/>
-    <message xml:lang="en">Character repertoire violation: the character is not permitted in Irish (Gaeilge).</message>
-    <message xml:lang="ga">Sarú tacar carachtar: níl an carachtar sa tacar ceadaithe Gaeilge.</message>
-  </rule>
-</crepdl>`;
+<union xmlns="http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0">
+  <char>U+0009</char>
+  <char>U+000A</char>
+  <char>U+000D</char>
+  <char>U+0020-U+007E</char>
+  <char>U+00A0</char>
+  <char>U+00C0-U+00FF</char>
+  <char>U+2013-U+2014</char>
+  <char>U+2018-U+201E</char>
+  <char>U+2026</char>
+</union>`;
 
 const SAMPLE_TEXT =
 `Dia dhuit! Is féidir leat Gaeilge a labhairt anseo.
@@ -196,46 +180,82 @@ function parseSchema() {
   const parser = new DOMParser();
   const doc    = parser.parseFromString(xml, 'application/xml');
 
-  // Check for parse errors — the error element lives in its own namespace
+  // Check for parse errors
   if (doc.getElementsByTagNameNS('http://www.mozilla.org/newlayout/xml/parsererror.xml', 'parsererror').length > 0
       || doc.querySelector('parsererror')) {
     showSchemaError('XML syntax error — check for malformed tags or missing quotes.');
     return;
   }
 
-  const charEls  = xmlGetAll(doc, 'char');
-  const rangeEls = xmlGetAll(doc, 'range');
-  const charCount  = charEls.length;
-  const rangeCount = rangeEls.length;
+  const root    = doc.documentElement;
+  const rootNs  = root.namespaceURI || '';
+  const isNewFormat = rootNs === 'http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0';
+  const isOldFormat = rootNs === 'http://www.iso.org/ns/crepdl'
+                   || root.localName === 'crepdl';
 
-  if (charCount === 0 && rangeCount === 0) {
-    showSchemaError('No <char> or <range> elements found. The repertoire would be empty.');
+  if (!isNewFormat && !isOldFormat) {
+    showSchemaError('Unrecognised CREPDL namespace: ' + (rootNs || '(none)'));
     return;
   }
 
-  /* Collect structural warnings */
   const warnings = [];
-  rangeEls.forEach(el => {
-    if (!el.getAttribute('from') || !el.getAttribute('to')) {
-      warnings.push('<range> element is missing a from or to attribute.');
-    }
-  });
+  let   charCount = 0;
+  let   repName   = 'Unnamed';
 
-  const repEls  = xmlGetAll(doc, 'repertoire');
-  const repEl   = repEls[0] || null;
-  const repName = repEl ? (repEl.getAttribute('name') || 'Unnamed') : 'Unnamed';
+  if (isNewFormat) {
+    // New format: <char>U+XXXX</char> or <char>U+XXXX-U+YYYY</char>
+    const charEls = xmlGetAll(doc, 'char');
+    charCount = charEls.length;
+
+    if (charCount === 0) {
+      showSchemaError('No <char> elements found. The repertoire would be empty.');
+      return;
+    }
+
+    // Count how many represent ranges vs single codepoints
+    let rangeCount  = 0;
+    let singleCount = 0;
+    charEls.forEach(el => {
+      const text = (el.textContent || '').trim();
+      if (text.indexOf('-U+') > 0) rangeCount++; else singleCount++;
+    });
+
+    document.getElementById('repName').textContent  = root.localName;
+    document.getElementById('repCount').textContent =
+      `${singleCount} single · ${rangeCount} range definition${rangeCount !== 1 ? 's' : ''}`;
+
+  } else {
+    // Old format: <char cp="U+XXXX"/> and <range from=... to=.../>
+    const charEls  = xmlGetAll(doc, 'char');
+    const rangeEls = xmlGetAll(doc, 'range');
+    charCount = charEls.length + rangeEls.length;
+
+    if (charCount === 0) {
+      showSchemaError('No <char> or <range> elements found. The repertoire would be empty.');
+      return;
+    }
+
+    rangeEls.forEach(el => {
+      if (!el.getAttribute('from') || !el.getAttribute('to')) {
+        warnings.push('<range> element is missing a from or to attribute.');
+      }
+    });
+
+    const repEl = (xmlGetAll(doc, 'repertoire'))[0] || null;
+    repName = repEl ? (repEl.getAttribute('name') || 'Unnamed') : 'Unnamed';
+
+    document.getElementById('repName').textContent  = repName;
+    document.getElementById('repCount').textContent =
+      `${charEls.length} char · ${rangeEls.length} range definition${charEls.length + rangeEls.length !== 1 ? 's' : ''}`;
+  }
+
+  document.getElementById('repBadge').classList.add('visible');
 
   /* Render warnings */
   const warnContainer = document.getElementById('schemaWarnings');
   warnContainer.innerHTML = warnings.map(w =>
     `<div class="msg-warning">${esc(w)}</div>`
   ).join('');
-
-  /* Update the header badge */
-  document.getElementById('repName').textContent  = repName;
-  document.getElementById('repCount').textContent =
-    `${charCount} char · ${rangeCount} range definition${charCount + rangeCount !== 1 ? 's' : ''}`;
-  document.getElementById('repBadge').classList.add('visible');
 
   schemaLoaded = true;
   setSchemaStatus(true);
@@ -246,7 +266,7 @@ function parseSchema() {
     : '';
   announce(
     `Schema parsed. Repertoire "${repName}" loaded — ` +
-    `${charCount} char and ${rangeCount} range definitions.${warnNote} ` +
+    `${charCount} definitions.${warnNote} ` +
     `You can now validate text.`
   );
 }

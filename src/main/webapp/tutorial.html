@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CREPDL·CHECK — Tutorial &amp; Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── Design tokens (mirror app.css) ─────────────────────────── */
+    :root {
+      --ink-900: #0d1117;
+      --ink-700: #1c2733;
+      --ink-500: #374151;
+      --ink-400: #4b5563;
+      --ink-300: #6b7280;
+      --ink-200: #9ca3af;
+      --ink-100: #d1d5db;
+      --ink-050: #f3f4f6;
+      --ink-025: #f9fafb;
+
+      --blue-700: #1d4ed8;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-100: #dbeafe;
+      --blue-050: #eff6ff;
+
+      --green-700: #047857;
+      --green-600: #059669;
+      --green-100: #d1fae5;
+      --green-050: #ecfdf5;
+
+      --red-700:  #b91c1c;
+      --red-100:  #fee2e2;
+      --red-050:  #fef2f2;
+
+      --amber-700: #92400e;
+      --amber-100: #fef3c7;
+      --amber-050: #fffbeb;
+
+      --purple-700: #6d28d9;
+      --purple-100: #ede9fe;
+      --purple-050: #f5f3ff;
+
+      --surface:        #ffffff;
+      --surface-subtle: #f8f9fb;
+      --surface-muted:  #f3f4f6;
+
+      --font-ui:   'DM Sans',  'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'DM Mono',  'Cascadia Code',  'Fira Code', monospace;
+
+      --r-sm: 4px; --r: 6px; --r-lg: 10px; --r-xl: 14px;
+      --sh-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+      --sh:    0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -1px rgba(0,0,0,.04);
+      --sh-lg: 0 10px 20px -3px rgba(0,0,0,.08), 0 4px 8px -2px rgba(0,0,0,.04);
+      --focus-ring: 0 0 0 3px rgba(59,130,246,.35);
+
+      --content-width: 820px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background: var(--surface-subtle);
+      color: var(--ink-700);
+      font-family: var(--font-ui);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Skip link ──────────────────────────────────────────────── */
+    .skip-link {
+      position: absolute; top: -40px; left: 0;
+      background: var(--blue-600); color: #fff;
+      padding: 8px 18px; font-size: 13px; font-weight: 600;
+      text-decoration: none; border-radius: 0 0 var(--r) 0;
+      z-index: 999;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* ── Header (matches app) ───────────────────────────────────── */
+    .app-header {
+      display: flex; align-items: center; gap: 0;
+      height: 52px; padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--ink-100);
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--sh-sm);
+    }
+    .brand-link {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: var(--r-sm);
+      background: var(--ink-900);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-name {
+      font-family: var(--font-mono); font-size: 14px; font-weight: 500;
+      color: var(--ink-900); letter-spacing: -.01em; line-height: 1;
+    }
+    .brand-name em { font-style: normal; color: var(--blue-600); }
+    .header-sep {
+      width: 1px; height: 20px;
+      background: var(--ink-100); margin: 0 16px;
+    }
+    .header-standard {
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--ink-300); letter-spacing: .03em;
+    }
+    .header-spacer { flex: 1; }
+    .header-tutorial-badge {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      color: var(--blue-700); background: var(--blue-050);
+      border: 1px solid var(--blue-100);
+      padding: 3px 10px; border-radius: 99px; letter-spacing: .02em;
+    }
+    .header-back {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 500; color: var(--blue-600);
+      text-decoration: none; margin-left: 16px;
+      padding: 5px 10px; border-radius: var(--r);
+      transition: background .15s;
+    }
+    .header-back:hover { background: var(--blue-050); }
+    .header-back svg { flex-shrink: 0; }
+
+    /* ── Page layout ────────────────────────────────────────────── */
+    .page-wrap {
+      max-width: var(--content-width);
+      margin: 0 auto;
+      padding: 48px 24px 96px;
+    }
+
+    /* ── Hero ───────────────────────────────────────────────────── */
+    .hero {
+      margin-bottom: 56px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--ink-100);
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      color: var(--blue-700); letter-spacing: .08em; text-transform: uppercase;
+      background: var(--blue-050); border: 1px solid var(--blue-100);
+      padding: 4px 10px; border-radius: 99px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700; color: var(--ink-900);
+      letter-spacing: -.03em; line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .hero h1 em { font-style: normal; color: var(--blue-600); }
+    .hero-lead {
+      font-size: 1.0625rem; color: var(--ink-400);
+      max-width: 640px; line-height: 1.7;
+    }
+
+    /* ── Table of contents ──────────────────────────────────────── */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--ink-100);
+      border-radius: var(--r-xl);
+      padding: 24px 28px;
+      margin-bottom: 56px;
+      box-shadow: var(--sh-sm);
+    }
+    .toc-title {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      color: var(--ink-300); letter-spacing: .08em; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .toc ol {
+      list-style: none; counter-reset: toc-counter;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px 32px;
+    }
+    @media (max-width: 560px) { .toc ol { grid-template-columns: 1fr; } }
+    .toc li { counter-increment: toc-counter; display: flex; align-items: baseline; gap: 8px; }
+    .toc li::before {
+      content: counter(toc-counter, decimal-leading-zero);
+      font-family: var(--font-mono); font-size: 10px;
+      color: var(--ink-200); flex-shrink: 0;
+    }
+    .toc a {
+      font-size: 13.5px; color: var(--blue-600); text-decoration: none;
+      padding: 4px 0; line-height: 1.4;
+    }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── Section ────────────────────────────────────────────────── */
+    .section { margin-bottom: 56px; }
+    .section-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 24px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--ink-100);
+    }
+    .section-num {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      color: var(--blue-700); background: var(--blue-050);
+      border: 1px solid var(--blue-100);
+      width: 28px; height: 28px; border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .section h2 {
+      font-size: 1.25rem; font-weight: 700;
+      color: var(--ink-900); letter-spacing: -.02em;
+    }
+
+    /* ── Prose ──────────────────────────────────────────────────── */
+    .prose p { font-size: .9375rem; color: var(--ink-500); margin-bottom: 16px; line-height: 1.75; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose strong { color: var(--ink-700); font-weight: 600; }
+    .prose a { color: var(--blue-600); text-decoration: underline; text-underline-offset: 2px; }
+
+    /* ── Steps ──────────────────────────────────────────────────── */
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: grid; grid-template-columns: 48px 1fr;
+      gap: 0 20px; position: relative;
+    }
+    .step:not(:last-child) .step-line {
+      position: absolute; left: 23px; top: 48px; bottom: 0;
+      width: 2px; background: var(--ink-100);
+    }
+    .step-num {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--ink-900); color: #fff;
+      font-family: var(--font-mono); font-size: 14px; font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; position: relative; z-index: 1;
+      box-shadow: var(--sh-sm);
+    }
+    .step-body { padding-bottom: 32px; }
+    .step-body h3 {
+      font-size: 1rem; font-weight: 600; color: var(--ink-900);
+      margin-top: 12px; margin-bottom: 8px; letter-spacing: -.01em;
+    }
+    .step-body p { font-size: .9rem; color: var(--ink-500); line-height: 1.7; margin-bottom: 12px; }
+    .step-body p:last-child { margin-bottom: 0; }
+
+    /* ── Code blocks ────────────────────────────────────────────── */
+    .code-block {
+      background: var(--ink-900); color: #e2e8f0;
+      border-radius: var(--r-lg); padding: 20px 24px;
+      margin: 16px 0; overflow-x: auto;
+      font-family: var(--font-mono); font-size: .8125rem; line-height: 1.7;
+      box-shadow: var(--sh);
+    }
+    .code-block .cm  { color: #6b7280; }   /* comment */
+    .code-block .tg  { color: #93c5fd; }   /* tag/element */
+    .code-block .at  { color: #fca5a5; }   /* attribute name */
+    .code-block .av  { color: #86efac; }   /* attribute value */
+    .code-block .tx  { color: #fde68a; }   /* text content / codepoint */
+    .code-block .ns  { color: #a78bfa; }   /* namespace */
+    .code-block .kw  { color: #f9a8d4; }   /* keyword */
+
+    /* Inline code */
+    code {
+      font-family: var(--font-mono); font-size: .8125rem;
+      background: var(--ink-050); color: var(--blue-700);
+      padding: 2px 6px; border-radius: var(--r-sm);
+      border: 1px solid var(--ink-100);
+    }
+
+    /* ── Callout boxes ──────────────────────────────────────────── */
+    .callout {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 16px 18px; border-radius: var(--r-lg);
+      margin: 20px 0; font-size: .9rem; line-height: 1.65;
+    }
+    .callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .callout-body { color: var(--ink-600); }
+    .callout-body strong { display: block; font-weight: 600; margin-bottom: 3px; }
+    .callout.info    { background: var(--blue-050);   border: 1px solid var(--blue-100);   }
+    .callout.info .callout-body    { color: var(--blue-700); }
+    .callout.tip     { background: var(--green-050);  border: 1px solid var(--green-100);  }
+    .callout.tip .callout-body     { color: var(--green-700); }
+    .callout.warn    { background: var(--amber-050);  border: 1px solid var(--amber-100);  }
+    .callout.warn .callout-body    { color: var(--amber-700); }
+    .callout.note    { background: var(--purple-050); border: 1px solid var(--purple-100); }
+    .callout.note .callout-body    { color: var(--purple-700); }
+
+    /* ── Reference table ────────────────────────────────────────── */
+    .ref-table-wrap { overflow-x: auto; margin: 20px 0; }
+    .ref-table {
+      width: 100%; border-collapse: collapse;
+      font-size: .875rem; background: var(--surface);
+      border-radius: var(--r-lg); overflow: hidden;
+      box-shadow: var(--sh-sm); border: 1px solid var(--ink-100);
+    }
+    .ref-table thead { background: var(--ink-900); color: #e2e8f0; }
+    .ref-table thead th {
+      padding: 11px 16px; text-align: left;
+      font-family: var(--font-mono); font-size: 11px;
+      font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
+    }
+    .ref-table tbody tr:nth-child(even) { background: var(--ink-025); }
+    .ref-table tbody tr:hover { background: var(--blue-050); }
+    .ref-table td { padding: 10px 16px; vertical-align: top; border-bottom: 1px solid var(--ink-100); }
+    .ref-table td:first-child { font-family: var(--font-mono); font-size: .8rem; color: var(--blue-700); white-space: nowrap; }
+    .ref-table td:last-child { color: var(--ink-400); font-size: .85rem; }
+    .ref-table tbody tr:last-child td { border-bottom: none; }
+
+    /* ── Example cards ──────────────────────────────────────────── */
+    .example-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    @media (max-width: 600px) { .example-grid { grid-template-columns: 1fr; } }
+    .example-card {
+      background: var(--surface); border: 1px solid var(--ink-100);
+      border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-sm);
+    }
+    .example-card-hd {
+      padding: 10px 16px; border-bottom: 1px solid var(--ink-100);
+      background: var(--surface-muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .example-card-hd .badge {
+      font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+      padding: 2px 8px; border-radius: 99px; letter-spacing: .04em;
+    }
+    .badge-blue   { background: var(--blue-050);   color: var(--blue-700);   border: 1px solid var(--blue-100);   }
+    .badge-green  { background: var(--green-050);  color: var(--green-700);  border: 1px solid var(--green-100);  }
+    .badge-amber  { background: var(--amber-050);  color: var(--amber-700);  border: 1px solid var(--amber-100);  }
+    .badge-purple { background: var(--purple-050); color: var(--purple-700); border: 1px solid var(--purple-100); }
+    .example-card-hd span:last-child { font-size: .8125rem; font-weight: 600; color: var(--ink-700); }
+    .example-card .code-block { border-radius: 0; margin: 0; box-shadow: none; font-size: .775rem; }
+
+    /* ── Result preview ─────────────────────────────────────────── */
+    .result-mock {
+      background: var(--surface); border: 1px solid var(--ink-100);
+      border-radius: var(--r-lg); padding: 20px 24px;
+      margin: 20px 0; box-shadow: var(--sh-sm);
+    }
+    .result-mock-hd {
+      font-family: var(--font-mono); font-size: 11px;
+      color: var(--ink-300); letter-spacing: .06em; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .result-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: .875rem; }
+    .result-label { color: var(--ink-300); width: 160px; flex-shrink: 0; font-size: .8125rem; }
+    .result-value { color: var(--ink-700); font-weight: 500; }
+    .result-value.ok   { color: var(--green-700); }
+    .result-value.err  { color: var(--red-700); }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    .page-footer {
+      margin-top: 80px; padding-top: 32px;
+      border-top: 1px solid var(--ink-100);
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .footer-brand {
+      font-family: var(--font-mono); font-size: 13px; font-weight: 500;
+      color: var(--ink-900);
+    }
+    .footer-brand em { font-style: normal; color: var(--blue-600); }
+    .footer-text { font-size: .8125rem; color: var(--ink-300); flex: 1; }
+    .footer-link { font-size: .8125rem; color: var(--blue-600); text-decoration: none; }
+    .footer-link:hover { text-decoration: underline; }
+
+    /* ── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .page-wrap { padding: 32px 16px 64px; }
+      .code-block { font-size: .75rem; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Header -->
+  <header class="app-header" role="banner">
+    <a class="brand-link" href="." aria-label="CREPDL CHECK — home">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <span class="brand-name">CREPDL<em>·</em>CHECK</span>
+    </a>
+    <div class="header-sep" role="separator" aria-hidden="true"></div>
+    <span class="header-standard" aria-label="Standard: ISO IEC 19757-7 2020">ISO/IEC 19757-7:2020</span>
+    <div class="header-spacer"></div>
+    <span class="header-tutorial-badge">Tutorial &amp; Guide</span>
+    <a href="." class="header-back" aria-label="Back to validator">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Validator
+    </a>
+  </header>
+
+  <main id="main-content">
+    <div class="page-wrap">
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-eyebrow">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Tutorial &amp; Reference Guide
+        </div>
+        <h1>Using the <em>CREPDL</em> Validator</h1>
+        <p class="hero-lead">
+          This guide explains what CREPDL is, how to use CREPDL·CHECK to validate text,
+          and how to write your own CREPDL schema to describe any character repertoire.
+        </p>
+      </div>
+
+      <!-- Table of contents -->
+      <nav class="toc" aria-label="Table of contents">
+        <div class="toc-title">Contents</div>
+        <ol>
+          <li><a href="#what-is-crepdl">What is CREPDL?</a></li>
+          <li><a href="#how-to-validate">How to validate text</a></li>
+          <li><a href="#reading-results">Reading the results</a></li>
+          <li><a href="#schema-structure">Schema structure</a></li>
+          <li><a href="#char-element">The &lt;char&gt; element</a></li>
+          <li><a href="#set-operations">Set operations</a></li>
+          <li><a href="#external-refs">External references</a></li>
+          <li><a href="#examples">Complete examples</a></li>
+          <li><a href="#common-ranges">Common code-point ranges</a></li>
+          <li><a href="#troubleshooting">Troubleshooting</a></li>
+        </ol>
+      </nav>
+
+      <!-- ─── Section 1 ─────────────────────────────────────────── -->
+      <section class="section" id="what-is-crepdl" aria-labelledby="s1-hd">
+        <div class="section-header">
+          <div class="section-num" aria-hidden="true">01</div>
+          <h2 id="s1-hd">What is CREPDL?</h2>
+        </div>
+        <div class="prose">
+          <p>
+            <strong>CREPDL</strong> (Character Repertoire Description Language) is an ISO/IEC standard
+            (19757-7:2020) for describing exactly which Unicode characters are permitted in a given context —
+            a language, a document type, a form field, or any other constrained text domain.
+          </p>
+          <p>
+            A CREPDL schema is a small XML file. It lists the permitted code points using
+            <code>&lt;char&gt;</code> elements for individual characters or ranges, combined with set
+            operations like <code>&lt;union&gt;</code>, <code>&lt;intersection&gt;</code>, and
+            <code>&lt;difference&gt;</code>. CREPDL·CHECK reads this schema and checks whether every
+            character in your text belongs to the declared repertoire.
+          </p>
+          <p>
+            Common uses include: checking that user-submitted text in a web form only contains characters
+            from a specific script; validating that a localised document does not accidentally contain
+            characters from the wrong language; or auditing legacy data for encoding problems.
+          </p>
+        </div>
+        <div class="callout info" role="note">
+          <span class="callout-icon">ℹ</span>
+          <div class="callout-body">
+            <strong>Namespace</strong>
+            CREPDL·CHECK uses the current 2020 schema namespace:
+            <code>http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0</code>.
+            This must appear as the default namespace on the root element of every schema you write.
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Section 2 ─────────────────────────────────────────── -->
+      <section class="section" id="how-to-validate" aria-labelledby="s2-hd">
+        <div class="section-header">
+          <div class="section-num" aria-hidden="true">02</div>
+          <h2 id="s2-hd">How to validate text</h2>
+        </div>
+        <div class="steps" role="list">
+
+          <div class="step" role="listitem">
+            <div class="step-num" aria-hidden="true">1</div>
+            <div class="step-line" aria-hidden="true"></div>
+            <div class="step-body">
+              <h3>Load a CREPDL schema</h3>
+              <p>Paste a CREPDL XML schema directly into the <strong>CREPDL Schema</strong> panel on
+              the left, or click <strong>Upload .crepdl file</strong> to load one from disk. The schema
+              panel accepts any well-formed XML in either the current or legacy CREPDL namespace.</p>
+            </div>
+          </div>
+
+          <div class="step" role="listitem">
+            <div class="step-num" aria-hidden="true">2</div>
+            <div class="step-line" aria-hidden="true"></div>
+            <div class="step-body">
+              <h3>Parse the schema</h3>
+              <p>Click <strong>Parse Schema</strong>. The application checks the XML for syntax errors
+              and counts the declared character definitions. A green <em>✓ Schema loaded</em> badge
+              confirms success. Any structural warnings appear beneath the schema panel.</p>
+            </div>
+          </div>
+
+          <div class="step" role="listitem">
+            <div class="step-num" aria-hidden="true">3</div>
+            <div class="step-line" aria-hidden="true"></div>
+            <div class="step-body">
+              <h3>Enter or upload your text</h3>
+              <p>Type or paste the text you want to check into the <strong>Text to Validate</strong>
+              panel, or click <strong>Upload text file</strong>. The character counter updates live.
+              There is no length limit enforced by the interface.</p>
+            </div>
+          </div>
+
+          <div class="step" role="listitem">
+            <div class="step-num" aria-hidden="true">4</div>
+            <div class="step-body">
+              <h3>Run validation</h3>
+              <p>Click <strong>▶ Validate Against Repertoire</strong>. The text is sent to the server
+              together with the schema. Results appear immediately below — a green banner if the text is
+              fully compliant, or a red banner listing every out-of-repertoire character found.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── Section 3 ─────────────────────────────────────────── -->
+      <section class="section" id="reading-results" aria-labelledby="s3-hd">
+        <div class="section-header">
+          <div class="section-num" aria-hidden="true">03</div>
+          <h2 id="s3-hd">Reading the results</h2>
+        </div>
+        <div class="prose">
+          <p>After validation, three tabs present the findings:</p>
+          <p>
+            <strong>Violations</strong> — a table of every distinct code point found in the text that
+            is not in the permitted repertoire. Each row shows the character glyph, its Unicode code
+            point (e.g. <code>U+00E9</code>), a description, and how many times it appears.
+          </p>
+          <p>
+            <strong>Preview</strong> — the full text with every violating character highlighted with a
+            red wavy underline. Hovering over a highlighted character shows a tooltip with the code point
+            and description.
+          </p>
+          <p>
+            <strong>Statistics</strong> — a summary grid showing total characters checked, violation
+            count, unique violating code points, violation rate, permitted code point count, and
+            compliant character count.
+          </p>
+        </div>
+
+        <div class="result-mock" aria-label="Example result output">
+          <div class="result-mock-hd">Example response values</div>
+          <div class="result-row"><span class="result-label">Compliant</span><span class="result-value ok">✓ Yes — all characters permitted</span></div>
+          <div class="result-row"><span class="result-label">Total characters</span><span class="result-value">312</span></div>
+          <div class="result-row"><span class="result-label">Permitted code points</span><span class="result-value">173</span></div>
+          <div class="result-row"><span class="result-label">Violations</span><span class="result-value err">4 occurrences · 3 distinct code points</span></div>
+          <div class="result-row"><span class="result-label">Violation rate</span><span class="result-value err">1.28%</span></div>
+        </div>
+
+        <div class="callout tip" role="note">
+          <span class="callout-icon">💡</span>
+          <div class="callout-body">
+            <strong>Tip</strong>
+            The violation rate is calculated as a percentage of total Unicode code points in the text,
+            not bytes or UTF-16 code units. Supplementary-plane characters (emoji, some CJK extensions)
+            count as one code point each.
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Section 4 ─────────────────────────────────────────── -->
+      <section class="section" id="schema-structure" aria-labelledby="s4-hd">
+        <div class="section-header">
+          <div class="section-num" aria-hidden="true">04</div>
+          <h2 id="s4-hd">Schema structure</h2>
+        </div>
+        <div class="prose">
+          <p>
+            Every CREPDL schema is a well-formed XML document. The root element is a collection
+            expression — most commonly <code>&lt;union&gt;</code> — in the CREPDL namespace.
+            There is no outer wrapper element; the collection <em>is</em> the document.
+          </p>
+        </div>
+
+        <pre class="code-block" aria-label="Minimal CREPDL schema example"><code><span class="cm">&lt;?xml version="1.0" encoding="UTF-8"?&gt;</span>
+<span class="tg">&lt;union</span> <span class="at">xmlns</span>=<span class="av">"http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0"</span><span class="tg">&gt;</span>
+
+  <span class="cm">&lt;!-- A single character --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0041</span><span class="tg">&lt;/char&gt;</span>
+
+  <span class="cm">&lt;!-- An inclusive range of characters --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0061-U+007A</span><span class="tg">&lt;/char&gt;</span>
+
+<span class="tg">&lt;/union&gt;</span></code></pre>
+
+        <div class="prose">
+          <p>The root element must carry the namespace declaration
+          <code>xmlns="http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0"</code>.
+          Without it, the schema will be rejected.</p>
+          <p>
+            The root can be any collection element: <code>&lt;union&gt;</code>,
+            <code>&lt;intersection&gt;</code>, <code>&lt;difference&gt;</code>, or even a bare
+            <code>&lt;char&gt;</code> if the entire repertoire is a single character or range.
+            In practice almost all schemas use <code>&lt;union&gt;</code> as the root because
+            most repertoires are additive.
+          </p>
+        </div>
+      </section>
+
+      <!-- ─── Section 5 ─────────────────────────────────────────── -->
+      <section class="section" id="char-element" aria-labelledby="s5-hd">
+        <div class="section-header">
+          <div class="section-num" aria-hidden="true">05</div>
+          <h2 id="s5-hd">The &lt;char&gt; element</h2>
+        </div>
+        <div class="prose">
+          <p>
+            <code>&lt;char&gt;</code> is the atomic element of CREPDL. Its text content specifies
+            one or more Unicode code points using standard <code>U+XXXX</code> notation.
+          </p>
+        </div>
+
+        <div class="ref-table-wrap">
+          <table class="ref-table" aria-label="char element text content formats">
+            <thead>
+              <tr>
+                <th scope="col">Format</th>
+                <th scope="col">Example</th>
+                <th scope="col">Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>&lt;char&gt;U+XXXX&lt;/char&gt;</td>
+                <td><code>&lt;char&gt;U+0041&lt;/char&gt;</code></td>
+                <td>Permits exactly the one character at code point U+0041 (LATIN CAPITAL LETTER A)</td>
+              </tr>
+              <tr>
+                <td>&lt;char&gt;U+XXXX-U+YYYY&lt;/char&gt;</td>
+                <td><code>&lt;char&gt;U+0061-U+007A&lt;/char&gt;</code></td>
+                <td>Permits every code point from U+0061 to U+007A inclusive (a–z, 26 characters)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="prose">
+          <p>
+            Code point values are written in uppercase hexadecimal with the <code>U+</code> prefix.
+            They must be zero-padded to at least four digits: <code>U+0041</code>, not
+            <code>U+41</code>. Supplementary-plane characters use five or six digits:
+            <code>U+1F600</code>.
+          </p>
+          <p>
+            In a range, the start code point must be less than or equal to the end code point.
+            The range is always inclusive at both ends.
+          </p>
+        </div>
+
+        <pre class="code-block" aria-label="char element examples"><code><span class="cm">&lt;!-- Individual characters --&gt;</span>
+<span class="tg">&lt;char&gt;</span><span class="tx">U+0009</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- TAB --&gt;</span>
+<span class="tg">&lt;char&gt;</span><span class="tx">U+000A</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- LINE FEED --&gt;</span>
+<span class="tg">&lt;char&gt;</span><span class="tx">U+00A0</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- NO-BREAK SPACE --&gt;</span>
+<span class="tg">&lt;char&gt;</span><span class="tx">U+20AC</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- EURO SIGN --&gt;</span>
+
+<span class="cm">&lt;!-- Ranges --&gt;</span>
+<span class="tg">&lt;char&gt;</span><span class="tx">U+0020-U+007E</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- Printable Basic Latin (space through tilde) --&gt;</span>
+<span class="tg">&lt;char&gt;</span><span class="tx">U+00C0-U+00FF</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- Latin-1 Supplement letters --&gt;</span>
+<span class="tg">&lt;char&gt;</span><span class="tx">U+4E00-U+9FFF</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- CJK Unified Ideographs --&gt;</span>
+<span class="tg">&lt;char&gt;</span><span class="tx">U+1F600-U+1F64F</span><span class="tg">&lt;/char&gt;</span> <span class="cm">&lt;!-- Emoticons (supplementary plane) --&gt;</span></code></pre>
+
+        <div class="callout warn" role="note">
+          <span class="callout-icon">⚠</span>
+          <div class="callout-body">
+            <strong>Common mistake</strong>
+            Do not write <code>&lt;char/&gt;</code> as a self-closing empty element — it will be ignored
+            with a warning. The code point value must always be the text content of the element.
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Section 6 ─────────────────────────────────────────── -->
+      <section class="section" id="set-operations" aria-labelledby="s6-hd">
+        <div class="section-header">
+          <div class="section-num" aria-hidden="true">06</div>
+          <h2 id="s6-hd">Set operations</h2>
+        </div>
+        <div class="prose">
+          <p>
+            CREPDL provides three set-operation elements. Each takes two or more child collection
+            elements as operands. You can nest them to build complex repertoires.
+          </p>
+        </div>
+
+        <div class="ref-table-wrap">
+          <table class="ref-table" aria-label="Set operation elements">
+            <thead>
+              <tr>
+                <th scope="col">Element</th>
+                <th scope="col">Operation</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>&lt;union&gt;</td>
+                <td>A ∪ B ∪ C …</td>
+                <td>All code points that appear in <em>any</em> child — the most commonly used element</td>
+              </tr>
+              <tr>
+                <td>&lt;intersection&gt;</td>
+                <td>A ∩ B ∩ C …</td>
+                <td>Only code points that appear in <em>every</em> child simultaneously</td>
+              </tr>
+              <tr>
+                <td>&lt;difference&gt;</td>
+                <td>A − B − C …</td>
+                <td>Code points in the first child minus those in all subsequent children</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <pre class="code-block" aria-label="Set operation examples"><code><span class="cm">&lt;!-- DIFFERENCE: Basic Latin letters only (no digits, no punctuation) --&gt;</span>
+<span class="tg">&lt;difference</span> <span class="at">xmlns</span>=<span class="av">"http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0020-U+007E</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- start: all printable Basic Latin --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0030-U+0039</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- subtract: digits 0–9 --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0020-U+002F</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- subtract: punctuation block --&gt;</span>
+<span class="tg">&lt;/difference&gt;</span>
+
+<span class="cm">&lt;!-- INTERSECTION: Cyrillic characters that are also in a reference set --&gt;</span>
+<span class="tg">&lt;intersection</span> <span class="at">xmlns</span>=<span class="av">"http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0400-U+04FF</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- Cyrillic block --&gt;</span>
+  <span class="tg">&lt;ref</span> <span class="at">href</span>=<span class="av">"russian.crepdl"</span><span class="tg">/&gt;</span>   <span class="cm">&lt;!-- intersect with Russian repertoire --&gt;</span>
+<span class="tg">&lt;/intersection&gt;</span>
+
+<span class="cm">&lt;!-- NESTING: Combining operations --&gt;</span>
+<span class="tg">&lt;union</span> <span class="at">xmlns</span>=<span class="av">"http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0020-U+007E</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;difference&gt;</span>
+    <span class="tg">&lt;char&gt;</span><span class="tx">U+00C0-U+00FF</span><span class="tg">&lt;/char&gt;</span>
+    <span class="tg">&lt;char&gt;</span><span class="tx">U+00D7</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- exclude × MULTIPLICATION SIGN --&gt;</span>
+    <span class="tg">&lt;char&gt;</span><span class="tx">U+00F7</span><span class="tg">&lt;/char&gt;</span>   <span class="cm">&lt;!-- exclude ÷ DIVISION SIGN --&gt;</span>
+  <span class="tg">&lt;/difference&gt;</span>
+<span class="tg">&lt;/union&gt;</span></code></pre>
+      </section>
+
+      <!-- ─── Section 7 ─────────────────────────────────────────── -->
+      <section class="section" id="external-refs" aria-labelledby="s7-hd">
+        <div class="section-header">
+          <div class="section-num" aria-hidden="true">07</div>
+          <h2 id="s7-hd">External references</h2>
+        </div>
+        <div class="prose">
+          <p>
+            The <code>&lt;ref&gt;</code> element references another CREPDL file by URI, allowing
+            repertoires to be composed from smaller reusable pieces.
+          </p>
+        </div>
+
+        <pre class="code-block" aria-label="ref element example"><code><span class="tg">&lt;union</span> <span class="at">xmlns</span>=<span class="av">"http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;ref</span> <span class="at">href</span>=<span class="av">"en-english.crepdl"</span><span class="tg">/&gt;</span>
+  <span class="tg">&lt;ref</span> <span class="at">href</span>=<span class="av">"fr-french.crepdl"</span><span class="tg">/&gt;</span>
+  <span class="tg">&lt;ref</span> <span class="at">href</span>=<span class="av">"de-german.crepdl"</span><span class="tg">/&gt;</span>
+<span class="tg">&lt;/union&gt;</span></code></pre>
+
+        <div class="callout warn" role="note">
+          <span class="callout-icon">⚠</span>
+          <div class="callout-body">
+            <strong>Not yet supported in CREPDL·CHECK</strong>
+            External <code>&lt;ref&gt;</code> elements are valid CREPDL syntax but the validator
+            currently only processes inline <code>&lt;char&gt;</code> definitions. A referenced file
+            will be noted as a warning and its characters will not be included in the repertoire.
+            To work around this, copy the contents of referenced files inline using
+            <code>&lt;union&gt;</code>.
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Section 8 ─────────────────────────────────────────── -->
+      <section class="section" id="examples" aria-labelledby="s8-hd">
+        <div class="section-header">
+          <div class="section-num" aria-hidden="true">08</div>
+          <h2 id="s8-hd">Complete examples</h2>
+        </div>
+
+        <div class="example-grid">
+
+          <div class="example-card">
+            <div class="example-card-hd">
+              <span class="badge badge-blue">Basic</span>
+              <span>Irish (Gaeilge)</span>
+            </div>
+            <pre class="code-block"><code><span class="tg">&lt;union</span> <span class="at">xmlns</span>=<span class="av">"http://purl.oclc.org/
+  dsdl/crepdl/ns/structure/2.0"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0009</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+000A</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+000D</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0020-U+007E</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+00A0</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+00C0-U+00FF</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+2013-U+2014</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+2018-U+201E</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+2026</span><span class="tg">&lt;/char&gt;</span>
+<span class="tg">&lt;/union&gt;</span></code></pre>
+          </div>
+
+          <div class="example-card">
+            <div class="example-card-hd">
+              <span class="badge badge-green">Multi-script</span>
+              <span>Arabic + Latin</span>
+            </div>
+            <pre class="code-block"><code><span class="tg">&lt;union</span> <span class="at">xmlns</span>=<span class="av">"http://purl.oclc.org/
+  dsdl/crepdl/ns/structure/2.0"</span><span class="tg">&gt;</span>
+  <span class="cm">&lt;!-- Shared whitespace/controls --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0009</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+000A</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0020-U+007E</span><span class="tg">&lt;/char&gt;</span>
+  <span class="cm">&lt;!-- Arabic blocks --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0600-U+06FF</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0750-U+077F</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+FB50-U+FDFF</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+FE70-U+FEFF</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+200F</span><span class="tg">&lt;/char&gt;</span>
+<span class="tg">&lt;/union&gt;</span></code></pre>
+          </div>
+
+          <div class="example-card">
+            <div class="example-card-hd">
+              <span class="badge badge-purple">Set operation</span>
+              <span>Letters only (no digits)</span>
+            </div>
+            <pre class="code-block"><code><span class="tg">&lt;difference</span> <span class="at">xmlns</span>=<span class="av">"http://purl.oclc.org/
+  dsdl/crepdl/ns/structure/2.0"</span><span class="tg">&gt;</span>
+  <span class="cm">&lt;!-- Start: Basic Latin --&gt;</span>
+  <span class="tg">&lt;union&gt;</span>
+    <span class="tg">&lt;char&gt;</span><span class="tx">U+0020</span><span class="tg">&lt;/char&gt;</span>
+    <span class="tg">&lt;char&gt;</span><span class="tx">U+0041-U+005A</span><span class="tg">&lt;/char&gt;</span>
+    <span class="tg">&lt;char&gt;</span><span class="tx">U+0061-U+007A</span><span class="tg">&lt;/char&gt;</span>
+    <span class="tg">&lt;char&gt;</span><span class="tx">U+0030-U+0039</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;/union&gt;</span>
+  <span class="cm">&lt;!-- Subtract: digits --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0030-U+0039</span><span class="tg">&lt;/char&gt;</span>
+<span class="tg">&lt;/difference&gt;</span></code></pre>
+          </div>
+
+          <div class="example-card">
+            <div class="example-card-hd">
+              <span class="badge badge-amber">CJK</span>
+              <span>Japanese (Nihongo)</span>
+            </div>
+            <pre class="code-block"><code><span class="tg">&lt;union</span> <span class="at">xmlns</span>=<span class="av">"http://purl.oclc.org/
+  dsdl/crepdl/ns/structure/2.0"</span><span class="tg">&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+0020-U+007E</span><span class="tg">&lt;/char&gt;</span>
+  <span class="cm">&lt;!-- Hiragana --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+3040-U+309F</span><span class="tg">&lt;/char&gt;</span>
+  <span class="cm">&lt;!-- Katakana --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+30A0-U+30FF</span><span class="tg">&lt;/char&gt;</span>
+  <span class="cm">&lt;!-- CJK Unified Ideographs --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+4E00-U+9FFF</span><span class="tg">&lt;/char&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+3400-U+4DBF</span><span class="tg">&lt;/char&gt;</span>
+  <span class="cm">&lt;!-- CJK Symbols and Punctuation --&gt;</span>
+  <span class="tg">&lt;char&gt;</span><span class="tx">U+3000-U+303F</span><span class="tg">&lt;/char&gt;</span>
+<span class="tg">&lt;/union&gt;</span></code></pre>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ─── Section 9 ─────────────────────────────────────────── -->
+      <section class="section" id="common-ranges" aria-labelledby="s9-hd">
+        <div class="section-header">
+          <div class="section-num" aria-hidden="true">09</div>
+          <h2 id="s9-hd">Common code-point ranges</h2>
+        </div>
+
+        <div class="ref-table-wrap">
+          <table class="ref-table" aria-label="Common Unicode code-point ranges">
+            <thead>
+              <tr>
+                <th scope="col">Range</th>
+                <th scope="col">Block / Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>U+0009, U+000A, U+000D</td><td>Tab, Line Feed, Carriage Return — include in almost every schema</td></tr>
+              <tr><td>U+0020-U+007E</td><td>Printable Basic Latin — space through tilde; all ASCII printable characters</td></tr>
+              <tr><td>U+00A0</td><td>No-Break Space — often needed alongside U+0020</td></tr>
+              <tr><td>U+00C0-U+00FF</td><td>Latin-1 Supplement — accented Latin letters (à, é, ñ, ü …)</td></tr>
+              <tr><td>U+0100-U+017F</td><td>Latin Extended-A — additional accented letters for Central/Eastern European languages</td></tr>
+              <tr><td>U+0370-U+03FF</td><td>Greek and Coptic</td></tr>
+              <tr><td>U+0400-U+04FF</td><td>Cyrillic</td></tr>
+              <tr><td>U+0600-U+06FF</td><td>Arabic</td></tr>
+              <tr><td>U+0900-U+097F</td><td>Devanagari (Hindi, Marathi, Sanskrit …)</td></tr>
+              <tr><td>U+0E00-U+0E7F</td><td>Thai</td></tr>
+              <tr><td>U+1E00-U+1EFF</td><td>Latin Extended Additional — including Vietnamese precomposed characters</td></tr>
+              <tr><td>U+2013-U+2014</td><td>En dash, Em dash — recommended for most Western-language schemas</td></tr>
+              <tr><td>U+2018-U+201F</td><td>Typographic quotation marks (' ' " " „)</td></tr>
+              <tr><td>U+2026</td><td>Horizontal Ellipsis (…)</td></tr>
+              <tr><td>U+20AC</td><td>Euro Sign (€)</td></tr>
+              <tr><td>U+3040-U+309F</td><td>Hiragana</td></tr>
+              <tr><td>U+30A0-U+30FF</td><td>Katakana</td></tr>
+              <tr><td>U+4E00-U+9FFF</td><td>CJK Unified Ideographs (main block)</td></tr>
+              <tr><td>U+AC00-U+D7A3</td><td>Hangul Syllables (Korean)</td></tr>
+              <tr><td>U+FB50-U+FDFF</td><td>Arabic Presentation Forms-A</td></tr>
+              <tr><td>U+FE70-U+FEFF</td><td>Arabic Presentation Forms-B</td></tr>
+              <tr><td>U+1F300-U+1F9FF</td><td>Miscellaneous emoji and symbols (supplementary plane)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout note" role="note">
+          <span class="callout-icon">📖</span>
+          <div class="callout-body">
+            <strong>Finding code points</strong>
+            The Unicode character search at <a href="https://unicode.org/charts/" target="_blank" rel="noopener">unicode.org/charts</a>
+            is the authoritative reference for all block ranges. Each block chart PDF lists every
+            assigned and reserved code point with its official name.
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Section 10 ────────────────────────────────────────── -->
+      <section class="section" id="troubleshooting" aria-labelledby="s10-hd">
+        <div class="section-header">
+          <div class="section-num" aria-hidden="true">10</div>
+          <h2 id="s10-hd">Troubleshooting</h2>
+        </div>
+
+        <div class="ref-table-wrap">
+          <table class="ref-table" aria-label="Troubleshooting guide">
+            <thead>
+              <tr>
+                <th scope="col">Symptom</th>
+                <th scope="col">Likely cause and fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Parse Schema returns "XML syntax error"</td>
+                <td>The XML is not well-formed. Check for unclosed tags, unescaped <code>&amp;</code> or <code>&lt;</code> characters in text, or mismatched quotes around attribute values.</td>
+              </tr>
+              <tr>
+                <td>"No &lt;char&gt; elements found"</td>
+                <td>The schema parsed successfully but contains no character definitions. Ensure your <code>&lt;char&gt;</code> elements contain text content (<code>&lt;char&gt;U+0041&lt;/char&gt;</code>) rather than being self-closing (<code>&lt;char/&gt;</code>).</td>
+              </tr>
+              <tr>
+                <td>All characters reported as violations</td>
+                <td>The namespace on the root element is missing or incorrect. It must be exactly <code>http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0</code>.</td>
+              </tr>
+              <tr>
+                <td>Obvious valid characters flagged as violations</td>
+                <td>The range may not cover the expected code points. For example, U+0020-U+007E covers printable ASCII but <em>not</em> tab (U+0009) or newline (U+000A) — add those separately.</td>
+              </tr>
+              <tr>
+                <td>Warning: "&lt;ref&gt; external reference not supported"</td>
+                <td>The schema uses <code>&lt;ref href="…"/&gt;</code> to reference another file. This is valid CREPDL but not yet supported by this validator. Copy the referenced file's contents inline.</td>
+              </tr>
+              <tr>
+                <td>Schema parses but shows 0 permitted code points</td>
+                <td>Check for an empty <code>&lt;union&gt;&lt;/union&gt;</code> with no children, or a <code>&lt;difference&gt;</code> where the subtracted set is larger than the starting set.</td>
+              </tr>
+              <tr>
+                <td>Supplementary-plane characters always flagged</td>
+                <td>Use five- or six-digit code points: <code>&lt;char&gt;U+1F600-U+1F64F&lt;/char&gt;</code>, not four-digit notation.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="page-footer" role="contentinfo">
+        <span class="footer-brand">CREPDL<em>·</em>CHECK</span>
+        <span class="footer-text">ISO/IEC 19757-7:2020 Character Repertoire Description Language</span>
+        <a href="." class="footer-link">← Back to Validator</a>
+      </footer>
+
+    </div>
+  </main>
+
+</body>
+</html>

@@ -657,3 +657,14 @@ td { padding: 10px 14px; vertical-align: middle; }
   .btn-validate, .btn-primary { border: 2px solid ButtonText; }
   .result-summary.ok, .result-summary.err { border-left: 4px solid ButtonText; }
 }
+
+/* ── Tutorial link in header ────────────────────────────────────────────────── */
+.header-help-link {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 500; color: var(--ink-400);
+  text-decoration: none; padding: 5px 10px;
+  border-radius: var(--r); transition: background .15s, color .15s;
+  margin-right: 8px;
+}
+.header-help-link:hover { background: var(--ink-050); color: var(--blue-600); }
+.header-help-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
