@@ -1,7 +1,8 @@
 # CREPDL Validator — Java / Tomcat 10
 
-ISO/IEC 19757-7:2020 Character Repertoire Validator  
-A Jakarta EE 10 web application for Apache Tomcat 10.
+ISO/IEC 19757-7:2020 Character Repertoire Validator 
+
+A web application for Apache Tomcat 10.
 
 ---
 
@@ -13,14 +14,20 @@ crepdl-validator/
 └── src/main/
     ├── java/ie/crepdl/
     │   ├── CrepdlException.java     # Custom exception
-    │   ├── CrepdlParser.java        # Parses CREPDL XML schema
+    │   ├── CrepdlParser.java        # Parses CREPDL XML schema (new + legacy formats)
     │   ├── CrepdlValidator.java     # Validates text against repertoire
     │   ├── IndexServlet.java        # Serves the HTML UI at /
+    │   ├── StaticServlet.java       # Serves static assets at /static/*
+    │   ├── TutorialServlet.java     # Serves the tutorial page at /tutorial
     │   └── ValidateServlet.java     # REST endpoint POST /validate
     ├── webapp/
-    │   └── WEB-INF/
-    │       ├── web.xml              # Jakarta EE 10 deployment descriptor
-    │       └── ui.html              # Single-page HTML/CSS/JS UI
+    │   ├── WEB-INF/
+    │   │   ├── web.xml              # Jakarta EE 10 deployment descriptor
+    │   │   ├── ui.html              # Main application HTML template
+    │   │   └── tutorial.html        # Tutorial and guide HTML template
+    │   └── static/
+    │       ├── css/app.css          # Application stylesheet
+    │       └── js/app.js            # Application JavaScript
     └── resources/                   # (empty, reserved for future use)
 ```
 
@@ -73,6 +80,17 @@ $CATALINA_HOME/bin/startup.sh
 
 ---
 
+## URL Map
+
+| URL            | Description                              |
+|----------------|------------------------------------------|
+| `/`            | Main validator application               |
+| `/tutorial`    | Tutorial and guide                       |
+| `/validate`    | REST API endpoint (POST)                 |
+| `/static/*`    | Static assets (CSS, JS)                  |
+
+---
+
 ## REST API
 
 ### POST /validate
@@ -80,7 +98,7 @@ $CATALINA_HOME/bin/startup.sh
 **Request** (`Content-Type: application/json`):
 ```json
 {
-  "schema": "<?xml version=\"1.0\"?><crepdl>...</crepdl>",
+  "schema": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><union xmlns=\"http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0\"><char>U+0020-U+007E</char><char>U+00C0-U+00FF</char></union>",
   "text":   "Text to validate against the repertoire"
 }
 ```
@@ -89,24 +107,21 @@ $CATALINA_HOME/bin/startup.sh
 ```json
 {
   "ok": true,
-  "repertoireName": "IrishGaeilge",
-  "allowedCodePoints": 97,
+  "repertoireName": "union",
+  "allowedCodePoints": 159,
   "totalCharacters": 312,
   "violationCount": 4,
   "violationRate": "1.28",
   "compliant": false,
   "warnings": [],
-  "messages": {
-    "en": "Character repertoire violation...",
-    "ga": "Sarú tacar carachtar..."
-  },
+  "messages": {},
   "violations": [
     {
-      "character": "é",
-      "codePoint": 233,
-      "hex": "U+00E9",
+      "character": "日",
+      "codePoint": 26085,
+      "hex": "U+65E5",
       "offset": 42,
-      "unicodeName": "LATIN-1 SUPPLEMENT CHARACTER",
+      "unicodeName": "CJK UNIFIED IDEOGRAPH",
       "count": 2
     }
   ]
@@ -120,12 +135,64 @@ $CATALINA_HOME/bin/startup.sh
 
 ---
 
-## Supported CREPDL Elements
+## CREPDL Schema Format
 
-| Element                          | Description                          |
-|----------------------------------|--------------------------------------|
-| `<char cp="U+XXXX"/>`            | Single code point                    |
-| `<range from="U+XXXX" to="U+YYYY"/>` | Inclusive range of code points   |
-| `<union>…</union>`               | Transparent container (grouping)     |
-| `<repertoire name="…"/>`         | Declares the repertoire name         |
-| `<message xml:lang="…">…</message>` | Localised violation messages      |
+Schemas must be well-formed XML in the CREPDL 2.0 namespace:
+
+```
+http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0
+```
+
+The root element is a collection expression (typically `<union>`). There is no
+outer wrapper — the collection element is the document root.
+
+### Supported elements
+
+| Element | Description |
+|---------|-------------|
+| `<char>U+XXXX</char>` | Single code point |
+| `<char>U+XXXX-U+YYYY</char>` | Inclusive range of code points |
+| `<union>…</union>` | Set union — permits code points in any child |
+| `<intersection>…</intersection>` | Set intersection — permits only code points in all children |
+| `<difference>…</difference>` | Set difference — first child minus subsequent children |
+| `<ref href="other.crepdl"/>` | Reference to an external CREPDL file (parsed but not resolved — see note below) |
+
+### Minimal example
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<union xmlns="http://purl.oclc.org/dsdl/crepdl/ns/structure/2.0">
+  <char>U+0009</char>
+  <char>U+000A</char>
+  <char>U+000D</char>
+  <char>U+0020-U+007E</char>
+  <char>U+00A0</char>
+  <char>U+00C0-U+00FF</char>
+  <char>U+2013-U+2014</char>
+  <char>U+2018-U+201E</char>
+  <char>U+2026</char>
+</union>
+```
+
+> **Note on `<ref>`:** External file references are valid CREPDL syntax but are not
+> resolved by this validator. A warning is returned and the referenced characters
+> are not included in the repertoire. Inline the contents of referenced files
+> using `<union>` as a workaround.
+
+### Legacy format
+
+The parser also accepts schemas in the older `http://www.iso.org/ns/crepdl`
+namespace, where code points are expressed as attributes rather than text content:
+
+```xml
+<crepdl xmlns="http://www.iso.org/ns/crepdl" version="2020">
+  <repertoire name="Example" version="1.0">
+    <union>
+      <char cp="U+0041"/>
+      <range from="U+0061" to="U+007A"/>
+    </union>
+  </repertoire>
+</crepdl>
+```
+
+Both formats are detected automatically — no configuration required.
